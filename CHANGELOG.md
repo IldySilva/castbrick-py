@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0 — 2026-12-07
+
+Additive release — no breaking changes.
+
+### New Features
+- **Partner clients** (`cb.partner`): `list_clients`, `export_clients`, `get_client`, `create_client`, `update_client`, `delete_client`, `suspend_client`, `resume_client`, `allocate`, `create_client_key`, `revoke_client_key`, `assign_key`, `assign_sender`, `enable_portal`, `disable_portal`, `get_statement`, `get_statement_file` (xlsx/html) and `import_clients` (CSV upload).
+- New types: `PartnerClient`, `PartnerClientsReport`, `PartnerClientsTotals`, `PartnerClientDetail`, `PartnerClientKey`, `PartnerClientSender`, `PartnerClientMonth`, `PartnerClientAllocation`, `CreatedClientKey`, `PartnerClientImportResult`, `PartnerClientImportError`, `PartnerClientStatement`, `StatementDay`, `StatementSender`.
+- **`sms.list()`** — new optional `partner_client_id` filter.
+- **`SmsMessage.partner_client_id`** — new optional field (defaults to `None`).
+- **Webhooks** — `WebhookEventType` constants (incl. new `PARTNER_CLIENT_LIMIT_REACHED`), `WebhookEvent` (with optional `partner_client_id`), `PartnerClientLimitReachedEvent`, and helpers `webhooks.parse_event()` / `webhooks.parse_partner_client_limit_reached()`.
+- `_Client` gains `get_bytes()` and `post_multipart()` for file downloads/uploads.
+
+### Changes
+- `User-Agent` is now `castbrick-python/0.3.0`.
+
 ## 0.2.4 — 2026-10-20
 
 ### Bug Fixes

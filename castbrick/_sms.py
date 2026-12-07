@@ -38,6 +38,7 @@ class SmsResource:
         phone: Optional[str] = None,
         from_date: Optional[str] = None,
         to_date: Optional[str] = None,
+        partner_client_id: Optional[str] = None,
     ) -> PagedResult[SmsMessage]:
         params: dict = {"pageNumber": page, "pageSize": page_size}
         if status:
@@ -48,6 +49,8 @@ class SmsResource:
             params["from"] = from_date
         if to_date:
             params["to"] = to_date
+        if partner_client_id:
+            params["partnerClientId"] = partner_client_id
         return PagedResult._from_dict(self._c.get("/sms", params), SmsMessage)
 
     def cancel_scheduled(self, message_id: str) -> None:

@@ -1,6 +1,6 @@
 from __future__ import annotations
-from dataclasses import dataclass
-from typing import Generic, List, Optional, TypeVar
+from dataclasses import dataclass, field
+from typing import Any, Dict, Generic, List, Optional, TypeVar
 
 T = TypeVar("T")
 
@@ -62,6 +62,7 @@ class SmsMessage:
     scheduled_at: Optional[str] = None
     sent_at: Optional[str] = None
     delivered_at: Optional[str] = None
+    partner_client_id: Optional[str] = None
 
     @classmethod
     def _from_dict(cls, d: dict) -> "SmsMessage":
@@ -79,6 +80,7 @@ class SmsMessage:
             scheduled_at=d.get("scheduledAt"),
             sent_at=d.get("sentAt"),
             delivered_at=d.get("deliveredAt"),
+            partner_client_id=d.get("partnerClientId"),
         )
 
 
@@ -332,3 +334,407 @@ class CreditLedgerEntry:
             description=d["description"],
             created_at=d["createdAt"],
         )
+
+
+# ── Partner clients (0.3.0) ──────────────────────────────────────────────────
+
+@dataclass
+class PartnerClient:
+    """A partner's client, as returned in the partner clients report."""
+    id: str
+    name: str
+    created_at: str
+    used_this_month: int = 0
+    sent: int = 0
+    delivered: int = 0
+    failed: int = 0
+    cost: float = 0.0
+    keys: int = 0
+    senders: int = 0
+    contact_name: Optional[str] = None
+    contact_email: Optional[str] = None
+    contact_phone: Optional[str] = None
+    monthly_sms_limit: Optional[int] = None
+    last_sent_at: Optional[str] = None
+    verifications_sent: int = 0
+    suspended_at: Optional[str] = None
+    uses_allocation: bool = False
+    allocation_balance: Optional[int] = None
+    resale_price_per_sms: Optional[float] = None
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "PartnerClient":
+        return cls(
+            id=d["id"],
+            name=d["name"],
+            created_at=d.get("createdAt", ""),
+            used_this_month=d.get("usedThisMonth", 0),
+            sent=d.get("sent", 0),
+            delivered=d.get("delivered", 0),
+            failed=d.get("failed", 0),
+            cost=d.get("cost", 0.0),
+            keys=d.get("keys", 0),
+            senders=d.get("senders", 0),
+            contact_name=d.get("contactName"),
+            contact_email=d.get("contactEmail"),
+            contact_phone=d.get("contactPhone"),
+            monthly_sms_limit=d.get("monthlySmsLimit"),
+            last_sent_at=d.get("lastSentAt"),
+            verifications_sent=d.get("verificationsSent", 0),
+            suspended_at=d.get("suspendedAt"),
+            uses_allocation=d.get("usesAllocation", False),
+            allocation_balance=d.get("allocationBalance"),
+            resale_price_per_sms=d.get("resalePricePerSms"),
+        )
+
+
+@dataclass
+class PartnerClientsTotals:
+    clients: int = 0
+    sent: int = 0
+    delivered: int = 0
+    failed: int = 0
+    cost: float = 0.0
+    at_limit: int = 0
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "PartnerClientsTotals":
+        return cls(
+            clients=d.get("clients", 0),
+            sent=d.get("sent", 0),
+            delivered=d.get("delivered", 0),
+            failed=d.get("failed", 0),
+            cost=d.get("cost", 0.0),
+            at_limit=d.get("atLimit", 0),
+        )
+
+
+@dataclass
+class PartnerClientsReport:
+    from_date: str
+    to_date: str
+    totals: PartnerClientsTotals
+    items: List[PartnerClient]
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "PartnerClientsReport":
+        return cls(
+            from_date=d.get("from", ""),
+            to_date=d.get("to", ""),
+            totals=PartnerClientsTotals._from_dict(d.get("totals") or {}),
+            items=[PartnerClient._from_dict(i) for i in d.get("items", [])],
+        )
+
+
+@dataclass
+class PartnerClientKey:
+    id: str
+    name: str
+    key: str
+    permission: str
+    is_active: bool
+    created_at: str
+    last_used_at: Optional[str] = None
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "PartnerClientKey":
+        return cls(
+            id=d["id"],
+            name=d.get("name", ""),
+            key=d.get("key", ""),
+            permission=d.get("permission", ""),
+            is_active=d.get("isActive", False),
+            created_at=d.get("createdAt", ""),
+            last_used_at=d.get("lastUsedAt"),
+        )
+
+
+@dataclass
+class PartnerClientSender:
+    id: str
+    sender_id: str
+    status: str
+    is_default: bool = False
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "PartnerClientSender":
+        return cls(
+            id=d["id"],
+            sender_id=d.get("senderId", ""),
+            status=d.get("status", ""),
+            is_default=d.get("isDefault", False),
+        )
+
+
+@dataclass
+class PartnerClientMonth:
+    period: str
+    sent: int = 0
+    delivered: int = 0
+    failed: int = 0
+    cost: float = 0.0
+    amount_kz: Optional[float] = None
+    verifications_sent: int = 0
+    resale_amount_kz: Optional[float] = None
+    margin_kz: Optional[float] = None
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "PartnerClientMonth":
+        return cls(
+            period=d.get("period", ""),
+            sent=d.get("sent", 0),
+            delivered=d.get("delivered", 0),
+            failed=d.get("failed", 0),
+            cost=d.get("cost", 0.0),
+            amount_kz=d.get("amountKz"),
+            verifications_sent=d.get("verificationsSent", 0),
+            resale_amount_kz=d.get("resaleAmountKz"),
+            margin_kz=d.get("marginKz"),
+        )
+
+
+@dataclass
+class PartnerClientAllocation:
+    id: str
+    amount: int
+    created_at: str
+    note: Optional[str] = None
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "PartnerClientAllocation":
+        return cls(
+            id=d["id"],
+            amount=d.get("amount", 0),
+            created_at=d.get("createdAt", ""),
+            note=d.get("note"),
+        )
+
+
+@dataclass
+class PartnerClientDetail:
+    id: str
+    name: str
+    created_at: str
+    used_this_month: int = 0
+    contact_name: Optional[str] = None
+    contact_email: Optional[str] = None
+    contact_phone: Optional[str] = None
+    notes: Optional[str] = None
+    monthly_sms_limit: Optional[int] = None
+    last_sent_at: Optional[str] = None
+    unit_price_kz: Optional[float] = None
+    keys: List[PartnerClientKey] = field(default_factory=list)
+    senders: List[PartnerClientSender] = field(default_factory=list)
+    months: List[PartnerClientMonth] = field(default_factory=list)
+    suspended_at: Optional[str] = None
+    suspended_reason: Optional[str] = None
+    resale_price_per_sms: Optional[float] = None
+    uses_allocation: bool = False
+    allocated_total: Optional[int] = None
+    allocation_balance: Optional[int] = None
+    allocations: List[PartnerClientAllocation] = field(default_factory=list)
+    notify_contact: bool = False
+    portal_token: Optional[str] = None
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "PartnerClientDetail":
+        return cls(
+            id=d["id"],
+            name=d["name"],
+            created_at=d.get("createdAt", ""),
+            used_this_month=d.get("usedThisMonth", 0),
+            contact_name=d.get("contactName"),
+            contact_email=d.get("contactEmail"),
+            contact_phone=d.get("contactPhone"),
+            notes=d.get("notes"),
+            monthly_sms_limit=d.get("monthlySmsLimit"),
+            last_sent_at=d.get("lastSentAt"),
+            unit_price_kz=d.get("unitPriceKz"),
+            keys=[PartnerClientKey._from_dict(k) for k in d.get("keys") or []],
+            senders=[PartnerClientSender._from_dict(s) for s in d.get("senders") or []],
+            months=[PartnerClientMonth._from_dict(m) for m in d.get("months") or []],
+            suspended_at=d.get("suspendedAt"),
+            suspended_reason=d.get("suspendedReason"),
+            resale_price_per_sms=d.get("resalePricePerSms"),
+            uses_allocation=d.get("usesAllocation", False),
+            allocated_total=d.get("allocatedTotal"),
+            allocation_balance=d.get("allocationBalance"),
+            allocations=[PartnerClientAllocation._from_dict(a) for a in d.get("allocations") or []],
+            notify_contact=d.get("notifyContact", False),
+            portal_token=d.get("portalToken"),
+        )
+
+
+@dataclass
+class CreatedClientKey:
+    """A newly created client API key. ``key`` is only returned once — store it."""
+    id: str
+    name: str
+    key: str
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "CreatedClientKey":
+        return cls(id=d["id"], name=d.get("name", ""), key=d["key"])
+
+
+@dataclass
+class PartnerClientImportError:
+    line: int
+    message: str
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "PartnerClientImportError":
+        return cls(line=d.get("line", 0), message=d.get("message", ""))
+
+
+@dataclass
+class PartnerClientImportResult:
+    created: int
+    skipped: int
+    errors: List[PartnerClientImportError] = field(default_factory=list)
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "PartnerClientImportResult":
+        return cls(
+            created=d.get("created", 0),
+            skipped=d.get("skipped", 0),
+            errors=[PartnerClientImportError._from_dict(e) for e in d.get("errors") or []],
+        )
+
+
+@dataclass
+class StatementDay:
+    date: str
+    sms: int = 0
+    verifications_sent: int = 0
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "StatementDay":
+        return cls(date=d.get("date", ""), sms=d.get("sms", 0), verifications_sent=d.get("verificationsSent", 0))
+
+
+@dataclass
+class StatementSender:
+    sender_id: str
+    sms: int = 0
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "StatementSender":
+        return cls(sender_id=d.get("senderId", ""), sms=d.get("sms", 0))
+
+
+@dataclass
+class PartnerClientStatement:
+    partner_name: str
+    client_id: str
+    client_name: str
+    period: str
+    sent: int = 0
+    delivered: int = 0
+    failed: int = 0
+    verifications_sent: int = 0
+    billable: int = 0
+    partner_logo_url: Optional[str] = None
+    contact_name: Optional[str] = None
+    contact_email: Optional[str] = None
+    resale_price_per_sms: Optional[float] = None
+    resale_amount_kz: Optional[float] = None
+    days: List[StatementDay] = field(default_factory=list)
+    senders: List[StatementSender] = field(default_factory=list)
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "PartnerClientStatement":
+        return cls(
+            partner_name=d.get("partnerName", ""),
+            client_id=d.get("clientId", ""),
+            client_name=d.get("clientName", ""),
+            period=d.get("period", ""),
+            sent=d.get("sent", 0),
+            delivered=d.get("delivered", 0),
+            failed=d.get("failed", 0),
+            verifications_sent=d.get("verificationsSent", 0),
+            billable=d.get("billable", 0),
+            partner_logo_url=d.get("partnerLogoUrl"),
+            contact_name=d.get("contactName"),
+            contact_email=d.get("contactEmail"),
+            resale_price_per_sms=d.get("resalePricePerSms"),
+            resale_amount_kz=d.get("resaleAmountKz"),
+            days=[StatementDay._from_dict(x) for x in d.get("days") or []],
+            senders=[StatementSender._from_dict(x) for x in d.get("senders") or []],
+        )
+
+
+# ── Webhook events (0.3.0) ───────────────────────────────────────────────────
+
+class WebhookEventType:
+    """Webhook event type names accepted by ``webhooks.create(event_type=...)``
+    and sent as ``event`` in delivered payloads."""
+    SMS_SENT = "SmsSent"
+    SMS_DELIVERED = "SmsDelivered"
+    SMS_FAILED = "SmsFailed"
+    CONTACT_CREATED = "ContactCreated"
+    CONTACT_UPDATED = "ContactUpdated"
+    CONTACT_DELETED = "ContactDeleted"
+    CAMPAIGN_CREATED = "CampaignCreated"
+    CAMPAIGN_UPDATED = "CampaignUpdated"
+    CAMPAIGN_DELETED = "CampaignDeleted"
+    INBOUND_MESSAGE = "InboundMessage"
+    DELIVERY_RECEIPT = "DeliveryReceipt"
+    OPT_OUT = "OptOut"
+    LOW_BALANCE = "LowBalance"
+    WHATSAPP_SENT = "WhatsAppSent"
+    WHATSAPP_DELIVERED = "WhatsAppDelivered"
+    WHATSAPP_FAILED = "WhatsAppFailed"
+    WHATSAPP_READ = "WhatsAppRead"
+    WHATSAPP_RECEIVED = "WhatsAppReceived"
+    PARTNER_CLIENT_LIMIT_REACHED = "PartnerClientLimitReached"
+
+
+@dataclass
+class WebhookEvent:
+    """Envelope of a delivered webhook: ``{"event", "timestamp", "data"}``.
+
+    ``partner_client_id`` is set only when the event belongs to a partner client
+    (SMS events of a partner client and ``PartnerClientLimitReached``).
+    """
+    event: str
+    timestamp: str
+    data: Dict[str, Any] = field(default_factory=dict)
+    partner_client_id: Optional[str] = None
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "WebhookEvent":
+        data = d.get("data") or {}
+        return cls(
+            event=d.get("event", ""),
+            timestamp=d.get("timestamp", ""),
+            data=data,
+            partner_client_id=data.get("partnerClientId") if isinstance(data, dict) else None,
+        )
+
+
+@dataclass
+class PartnerClientLimitReachedEvent:
+    """``data`` of a ``PartnerClientLimitReached`` webhook.
+
+    ``reason`` is ``"monthly_limit"`` or ``"allocation_exhausted"``; ``used`` and
+    ``limit`` are ``None`` when the allocation was exhausted.
+    """
+    partner_client_id: str
+    name: str
+    reason: str
+    period: str
+    used: Optional[int] = None
+    limit: Optional[int] = None
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "PartnerClientLimitReachedEvent":
+        return cls(
+            partner_client_id=str(d.get("partnerClientId", "")),
+            name=d.get("name", ""),
+            reason=d.get("reason", ""),
+            period=d.get("period", ""),
+            used=d.get("used"),
+            limit=d.get("limit"),
+        )
+

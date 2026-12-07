@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-from typing import List, Optional
+import json
+from typing import Any, List, Optional, Union
 
 from ._client import _Client
-from ._models import PagedResult, Webhook, WebhookLog
+from ._models import PagedResult, PartnerClientLimitReachedEvent, Webhook, WebhookEvent, WebhookLog
 
 
 class WebhooksResource:
@@ -47,3 +48,30 @@ class WebhooksResource:
     def delete(self, id: str) -> None:
         """Delete a webhook configuration."""
         self._client.delete(f"/webhooks/{id}")
+
+    @staticmethod
+    def parse_event(payload: Union[str, bytes, dict]) -> WebhookEvent:
+        """Parse a delivered webhook body (``{"event", "timestamp", "data"}``).
+
+        ``partner_client_id`` is filled when the event belongs to a partner client.
+        Does not verify the signature.
+        """
+        if isinstance(payload, (bytes, bytearray)):
+            payload = payload.decode("utf-8")
+        data: Any = json.loads(payload) if isinstance(payload, str) else payload
+        return WebhookEvent._from_dict(data)
+
+    @staticmethod
+    def parse_partner_client_limit_reached(
+        payload: Union[str, bytes, dict, WebhookEvent],
+    ) -> PartnerClientLimitReachedEvent:
+        """Parse the ``data`` of a ``PartnerClientLimitReached`` webhook
+        (accepts the full envelope, its ``data`` dict, or a parsed ``WebhookEvent``)."""
+        if isinstance(payload, WebhookEvent):
+            return PartnerClientLimitReachedEvent._from_dict(payload.data)
+        if isinstance(payload, (bytes, bytearray)):
+            payload = payload.decode("utf-8")
+        d: Any = json.loads(payload) if isinstance(payload, str) else payload
+        if isinstance(d, dict) and isinstance(d.get("data"), dict):
+            d = d["data"]
+        return PartnerClientLimitReachedEvent._from_dict(d)

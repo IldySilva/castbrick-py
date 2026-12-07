@@ -17,6 +17,23 @@ from ._models import (
     Template,
     Webhook,
     WebhookLog,
+    PartnerClient,
+    PartnerClientsTotals,
+    PartnerClientsReport,
+    PartnerClientKey,
+    PartnerClientSender,
+    PartnerClientMonth,
+    PartnerClientAllocation,
+    PartnerClientDetail,
+    CreatedClientKey,
+    PartnerClientImportError,
+    PartnerClientImportResult,
+    StatementDay,
+    StatementSender,
+    PartnerClientStatement,
+    WebhookEventType,
+    WebhookEvent,
+    PartnerClientLimitReachedEvent,
 )
 from ._sms import SmsResource
 from ._contacts import ContactsResource
@@ -25,9 +42,10 @@ from ._billing import BillingResource
 from ._segments import SegmentsResource
 from ._templates import TemplatesResource
 from ._webhooks import WebhooksResource
+from ._partner import PartnerResource
 from ._client import _Client
 
-__version__ = "0.2.4"
+__version__ = "0.3.0"
 
 __all__ = [
     "__version__",
@@ -48,6 +66,24 @@ __all__ = [
     "Template",
     "Webhook",
     "WebhookLog",
+    "PartnerResource",
+    "PartnerClient",
+    "PartnerClientsTotals",
+    "PartnerClientsReport",
+    "PartnerClientKey",
+    "PartnerClientSender",
+    "PartnerClientMonth",
+    "PartnerClientAllocation",
+    "PartnerClientDetail",
+    "CreatedClientKey",
+    "PartnerClientImportError",
+    "PartnerClientImportResult",
+    "StatementDay",
+    "StatementSender",
+    "PartnerClientStatement",
+    "WebhookEventType",
+    "WebhookEvent",
+    "PartnerClientLimitReachedEvent",
 ]
 
 _DEFAULT_BASE_URL = "https://api.castbrick.co/v1"
@@ -71,3 +107,4 @@ class CastBrick:
         self.segments = SegmentsResource(client)
         self.templates = TemplatesResource(client)
         self.webhooks = WebhooksResource(client)
+        self.partner = PartnerResource(client)

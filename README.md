@@ -50,6 +50,10 @@ print(page.total_count)
 
 # Cancel a scheduled SMS
 cb.sms.cancel_scheduled("message-id")
+
+# Partner accounts: only the messages of one of your clients
+page = cb.sms.list(partner_client_id="client-id")
+print(page.items[0].partner_client_id)  # None for messages without a partner client
 ```
 
 ## Contacts
@@ -124,6 +128,87 @@ cb.webhooks.create(
     url="https://yourapp.com/webhooks/castbrick",
     events=["sms.delivered", "sms.failed"]
 )
+```
+
+## Partner clients (resellers)
+
+Available to partner accounts. Use a dashboard session or a **Full**, non-sandbox API key that is
+**not** linked to a client — otherwise the API returns `403 Partner.ApiKeyNotAllowed`.
+
+```python
+# Report for the period (defaults to the current month)
+report = cb.partner.list_clients(from_date="2026-12-01T00:00:00Z", search="kianda")
+for c in report.items:
+    print(c.name, c.used_this_month, c.monthly_sms_limit, c.allocation_balance)
+
+# Create / update / delete
+client_id = cb.partner.create_client(
+    name="Loja Kianda",
+    contact_email="ana@kianda.ao",
+    monthly_sms_limit=1000,       # None = no limit
+    resale_price_per_sms=12.5,    # optional, Kz
+    notify_contact=True,          # optional, contact also gets limit/balance alerts
+)
+cb.partner.update_client(client_id, name="Loja Kianda", monthly_sms_limit=2000)
+# On update: name/contact/notes/limit are always sent (None clears them);
+# resale_price_per_sms, uses_allocation and notify_contact keep their value when None.
+cb.partner.update_client(client_id, name="Loja Kianda", clear_resale_price=True)
+
+detail = cb.partner.get_client(client_id, months=6)   # keys, senders, months, allocations
+
+# Pause / resume all sends of a client
+cb.partner.suspend_client(client_id, reason="Late payment")
+cb.partner.resume_client(client_id)
+
+# Allocated SMS balance: positive gives, negative removes. Returns the new balance.
+balance = cb.partner.allocate(client_id, 5000, note="December pack")
+
+# SMS-only key for the client — the full key is only returned once
+key = cb.partner.create_client_key(client_id, name="Kianda prod")
+print(key.key)
+cb.partner.revoke_client_key(client_id, key.id)
+
+# Link existing keys / senders (by UUID) to a client, or unlink with None
+cb.partner.assign_key("api-key-id", client_id)
+cb.partner.assign_sender("sender-uuid", None)
+
+# Read-only portal for the end client (public URL /public/partner-portal/{token})
+token = cb.partner.enable_portal(client_id)
+cb.partner.disable_portal(client_id)
+
+# Monthly statement
+statement = cb.partner.get_statement(client_id, period="2026-11")
+print(statement.billable, statement.resale_amount_kz)
+xlsx = cb.partner.get_statement_file(client_id, period="2026-11", format="xlsx")
+html = cb.partner.get_statement_file(client_id, period="2026-11", format="html")  # print / save as PDF
+
+# Excel export of the report
+open("clients.xlsx", "wb").write(cb.partner.export_clients())
+
+# Import from CSV (str, bytes, pathlib.Path or file object). Header needs name/nome;
+# optional contactName, email, phone/telefone, limit/limite, notes/notas. Separator , or ;
+from pathlib import Path
+result = cb.partner.import_clients(Path("clients.csv"))
+print(result.created, result.skipped, [(e.line, e.message) for e in result.errors])
+```
+
+Sends and Verify codes of a client can fail with `PartnerClient.Suspended`,
+`PartnerClient.MonthlyLimitReached` or `PartnerClient.InsufficientBalance`.
+
+### Webhooks for partners
+
+```python
+from castbrick import WebhookEventType
+
+cb.webhooks.create(endpoint="https://yourapp.com/hooks", event_type=WebhookEventType.PARTNER_CLIENT_LIMIT_REACHED)
+
+# In your webhook handler (signature verification not included)
+event = cb.webhooks.parse_event(request_body)
+print(event.event, event.partner_client_id)   # partner_client_id is None for non-partner messages
+
+if event.event == WebhookEventType.PARTNER_CLIENT_LIMIT_REACHED:
+    e = cb.webhooks.parse_partner_client_limit_reached(event)
+    print(e.name, e.reason, e.used, e.limit, e.period)   # reason: monthly_limit | allocation_exhausted
 ```
 
 ## Error handling
