@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0 — 2026-12-10
+
+Additive release — no breaking changes.
+
+### New Features
+- **Live interactions** (`cb.live`): `list_sessions`, `create_session`, `get_session`, `update_session`, `delete_session`, `start_session`, `end_session`, `get_results`, `create_activity`, `update_activity`, `delete_activity`, `open_activity`, `close_activity`, `approve_response`, `reject_response` and `set_word_hidden`.
+- New types: `LiveActivityType` (constants), `LiveSession`, `LiveSessionListItem`, `LiveActivity`, `LiveOption`, `LiveSessionResults`, `LiveActivityResults`, `LiveOptionResult`, `LiveWordResult`, `LiveTextResult`, `LiveLeaderboardEntry`.
+- **Webhooks** — new `WebhookEventType` constants `LIVE_SESSION_STARTED`, `LIVE_SESSION_ENDED`, `LIVE_ACTIVITY_CLOSED`.
+
+### Changes
+- `User-Agent` is now `castbrick-python/0.4.0`.
+
 ## 0.3.0 — 2026-12-07
 
 Additive release — no breaking changes.

@@ -26,7 +26,7 @@ class _Client:
         headers = {
             "Authorization": f"Bearer {self._api_key}",
             "Accept": "application/json",
-            "User-Agent": "castbrick-python/0.3.0",
+            "User-Agent": "castbrick-python/0.4.0",
         }
         if data is not None:
             headers["Content-Type"] = "application/json"
@@ -66,7 +66,7 @@ class _Client:
         headers = {
             "Authorization": f"Bearer {self._api_key}",
             "Accept": accept,
-            "User-Agent": "castbrick-python/0.3.0",
+            "User-Agent": "castbrick-python/0.4.0",
         }
         if content_type is not None:
             headers["Content-Type"] = content_type

@@ -12,7 +12,7 @@ pip install -e .         # install locally for testing
 
 ## Version
 
-Current: `0.3.0` — bump in `pyproject.toml` before releasing.
+Current: `0.4.0` — bump in `pyproject.toml` before releasing.
 
 ## Source files
 
@@ -28,7 +28,8 @@ castbrick/
 ├── _segments.py    # SegmentsResource
 ├── _templates.py   # TemplatesResource
 ├── _webhooks.py    # WebhooksResource (+ parse_event helpers)
-└── _partner.py     # PartnerResource (partner clients, 0.3.0)
+├── _partner.py     # PartnerResource (partner clients, 0.3.0)
+└── _live.py        # LiveResource (live interactions, 0.4.0)
 ```
 
 ## API base URL
@@ -45,7 +46,8 @@ castbrick/
 - `_Client.get(path, params=None)` — params dict is URL-encoded properly
 - `_Client.get_bytes()` / `_Client.post_multipart()` — file downloads (xlsx/html) and CSV uploads
 - Partner API (`cb.partner`) needs a Full, non-sandbox key not linked to a client (else 403 `Partner.ApiKeyNotAllowed`)
-- Tests: `python3 -m unittest discover -s tests` (`test_sdk.py` uses the node mock server; `test_partner.py` uses an in-process stdlib server)
+- Live API (`cb.live`) needs a full-permission key (SMS-only keys get 403)
+- Tests: `python3 -m unittest discover -s tests` (`test_sdk.py` uses the node mock server; `test_partner.py` / `test_live.py` use an in-process stdlib server)
 
 ## Publishing
 

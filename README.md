@@ -211,6 +211,51 @@ if event.event == WebhookEventType.PARTNER_CLIENT_LIMIT_REACHED:
     print(e.name, e.reason, e.used, e.limit, e.period)   # reason: monthly_limit | allocation_exhausted
 ```
 
+## Live interactions
+
+`cb.live` runs live polls, votes, word clouds, audience Q&A and quizzes. Participants answer
+on the web (link or QR code) at `https://castbrick.co/e/{code}`; the presenter screen is
+`https://castbrick.co/present/{presenter_token}` — treat the presenter token like a secret.
+Needs an API key with full permission (SMS-only keys get `403`).
+
+```python
+from castbrick import LiveActivityType, WebhookEventType
+
+session_id = cb.live.create_session(title="Town hall", show_results_to_audience=True)
+session = cb.live.get_session(session_id)          # session.code, session.presenter_token, activities
+page = cb.live.list_sessions(page=1, page_size=20, search="town")
+
+poll_id = cb.live.create_activity(
+    session_id, type=LiveActivityType.POLL, title="Which topic next?",
+    options=["Pricing", "Roadmap", "Hiring"], allow_multiple=True, max_choices=2,
+)
+quiz_id = cb.live.create_activity(
+    session_id, type=LiveActivityType.QUIZ, title="Capital of Angola?",
+    options=[{"label": "Luanda", "is_correct": True}, "Benguela"],
+)
+cloud_id = cb.live.create_activity(session_id, type=LiveActivityType.WORD_CLOUD, title="One word for today")
+
+cb.live.start_session(session_id)
+cb.live.open_activity(poll_id)       # one open activity at a time
+cb.live.close_activity(poll_id)
+
+results = cb.live.get_results(session_id)
+for a in results.activities:
+    print(a.title, [(o.label, o.count, o.percent) for o in a.options], [(w.text, w.count) for w in a.words])
+print(results.leaderboard)           # quiz ranking (None when there are no quizzes)
+
+# Moderation
+cb.live.approve_response(response_id)          # Q&A question → shown on screen
+cb.live.reject_response(response_id)
+cb.live.set_word_hidden(cloud_id, "spam")      # hide=False shows it again
+
+cb.live.end_session(session_id)                # closes the open activity; cannot be undone
+```
+
+Webhook events `WebhookEventType.LIVE_SESSION_STARTED`, `LIVE_ACTIVITY_CLOSED` and
+`LIVE_SESSION_ENDED` carry the session and its results (never one per vote); read them with
+`cb.webhooks.parse_event(body).data`.
+
 ## Error handling
 
 ```python

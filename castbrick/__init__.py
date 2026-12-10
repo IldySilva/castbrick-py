@@ -34,6 +34,17 @@ from ._models import (
     WebhookEventType,
     WebhookEvent,
     PartnerClientLimitReachedEvent,
+    LiveActivityType,
+    LiveSessionListItem,
+    LiveOption,
+    LiveActivity,
+    LiveSession,
+    LiveOptionResult,
+    LiveWordResult,
+    LiveTextResult,
+    LiveActivityResults,
+    LiveLeaderboardEntry,
+    LiveSessionResults,
 )
 from ._sms import SmsResource
 from ._contacts import ContactsResource
@@ -43,9 +54,10 @@ from ._segments import SegmentsResource
 from ._templates import TemplatesResource
 from ._webhooks import WebhooksResource
 from ._partner import PartnerResource
+from ._live import LiveResource
 from ._client import _Client
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 __all__ = [
     "__version__",
@@ -84,6 +96,18 @@ __all__ = [
     "WebhookEventType",
     "WebhookEvent",
     "PartnerClientLimitReachedEvent",
+    "LiveResource",
+    "LiveActivityType",
+    "LiveSessionListItem",
+    "LiveOption",
+    "LiveActivity",
+    "LiveSession",
+    "LiveOptionResult",
+    "LiveWordResult",
+    "LiveTextResult",
+    "LiveActivityResults",
+    "LiveLeaderboardEntry",
+    "LiveSessionResults",
 ]
 
 _DEFAULT_BASE_URL = "https://api.castbrick.co/v1"
@@ -108,3 +132,4 @@ class CastBrick:
         self.templates = TemplatesResource(client)
         self.webhooks = WebhooksResource(client)
         self.partner = PartnerResource(client)
+        self.live = LiveResource(client)

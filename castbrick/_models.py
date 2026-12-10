@@ -688,6 +688,9 @@ class WebhookEventType:
     WHATSAPP_READ = "WhatsAppRead"
     WHATSAPP_RECEIVED = "WhatsAppReceived"
     PARTNER_CLIENT_LIMIT_REACHED = "PartnerClientLimitReached"
+    LIVE_SESSION_STARTED = "LiveSessionStarted"
+    LIVE_SESSION_ENDED = "LiveSessionEnded"
+    LIVE_ACTIVITY_CLOSED = "LiveActivityClosed"
 
 
 @dataclass
@@ -738,3 +741,255 @@ class PartnerClientLimitReachedEvent:
             limit=d.get("limit"),
         )
 
+
+
+# ── Live interactions ────────────────────────────────────────────────────────
+
+class LiveActivityType:
+    """Activity types accepted by ``live.create_activity(type=...)``."""
+    POLL = "Poll"
+    VOTE = "Vote"
+    WORD_CLOUD = "WordCloud"
+    QNA = "QnA"
+    QUIZ = "Quiz"
+
+
+@dataclass
+class LiveSessionListItem:
+    id: str
+    title: str
+    code: str
+    status: str
+    created_at: str
+    keyword: Optional[str] = None
+    channels: List[str] = field(default_factory=list)
+    activities: int = 0
+    participants: int = 0
+    started_at: Optional[str] = None
+    ended_at: Optional[str] = None
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "LiveSessionListItem":
+        return cls(
+            id=d["id"],
+            title=d.get("title", ""),
+            code=d.get("code", ""),
+            status=d.get("status", ""),
+            created_at=d.get("createdAt", ""),
+            keyword=d.get("keyword"),
+            channels=list(d.get("channels") or []),
+            activities=d.get("activities", 0),
+            participants=d.get("participants", 0),
+            started_at=d.get("startedAt"),
+            ended_at=d.get("endedAt"),
+        )
+
+
+@dataclass
+class LiveOption:
+    id: str
+    key: str
+    label: str
+    order: int = 0
+    is_correct: bool = False
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "LiveOption":
+        return cls(
+            id=d["id"],
+            key=d.get("key", ""),
+            label=d.get("label", ""),
+            order=d.get("order", 0),
+            is_correct=d.get("isCorrect", False),
+        )
+
+
+@dataclass
+class LiveActivity:
+    id: str
+    type: str
+    title: str
+    status: str
+    order: int = 0
+    allow_multiple: bool = False
+    max_choices: int = 1
+    allow_change: bool = False
+    channels: List[str] = field(default_factory=list)
+    opened_at: Optional[str] = None
+    closed_at: Optional[str] = None
+    options: List[LiveOption] = field(default_factory=list)
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "LiveActivity":
+        return cls(
+            id=d["id"],
+            type=d.get("type", ""),
+            title=d.get("title", ""),
+            status=d.get("status", ""),
+            order=d.get("order", 0),
+            allow_multiple=d.get("allowMultiple", False),
+            max_choices=d.get("maxChoices", 1),
+            allow_change=d.get("allowChange", False),
+            channels=list(d.get("channels") or []),
+            opened_at=d.get("openedAt"),
+            closed_at=d.get("closedAt"),
+            options=[LiveOption._from_dict(o) for o in d.get("options") or []],
+        )
+
+
+@dataclass
+class LiveSession:
+    """A live session. Participants join at ``https://castbrick.co/e/{code}``; the presenter
+    screen is ``https://castbrick.co/present/{presenter_token}`` (treat the token like a secret)."""
+    id: str
+    title: str
+    code: str
+    presenter_token: str
+    status: str
+    created_at: str
+    keyword: Optional[str] = None
+    short_code: str = ""
+    channels: List[str] = field(default_factory=list)
+    current_activity_id: Optional[str] = None
+    show_results_to_audience: bool = True
+    started_at: Optional[str] = None
+    ended_at: Optional[str] = None
+    participants: int = 0
+    responses: int = 0
+    activities: List[LiveActivity] = field(default_factory=list)
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "LiveSession":
+        return cls(
+            id=d["id"],
+            title=d.get("title", ""),
+            code=d.get("code", ""),
+            presenter_token=d.get("presenterToken", ""),
+            status=d.get("status", ""),
+            created_at=d.get("createdAt", ""),
+            keyword=d.get("keyword"),
+            short_code=d.get("shortCode", ""),
+            channels=list(d.get("channels") or []),
+            current_activity_id=d.get("currentActivityId"),
+            show_results_to_audience=d.get("showResultsToAudience", True),
+            started_at=d.get("startedAt"),
+            ended_at=d.get("endedAt"),
+            participants=d.get("participants", 0),
+            responses=d.get("responses", 0),
+            activities=[LiveActivity._from_dict(a) for a in d.get("activities") or []],
+        )
+
+
+@dataclass
+class LiveOptionResult:
+    id: str
+    key: str
+    label: str
+    count: int = 0
+    percent: float = 0.0
+    is_correct: bool = False
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "LiveOptionResult":
+        return cls(
+            id=d["id"],
+            key=d.get("key", ""),
+            label=d.get("label", ""),
+            count=d.get("count", 0),
+            percent=d.get("percent", 0.0),
+            is_correct=d.get("isCorrect", False),
+        )
+
+
+@dataclass
+class LiveWordResult:
+    text: str
+    count: int = 0
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "LiveWordResult":
+        return cls(text=d.get("text", ""), count=d.get("count", 0))
+
+
+@dataclass
+class LiveTextResult:
+    """A text answer (Q&A question or word). ``id`` is the response ID used for moderation;
+    ``status`` is ``Accepted``, ``PendingModeration``, ``Approved`` or ``Rejected``."""
+    id: str
+    text: str
+    status: str
+    channel: str = ""
+    created_at: str = ""
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "LiveTextResult":
+        return cls(
+            id=d["id"],
+            text=d.get("text", ""),
+            status=d.get("status", ""),
+            channel=d.get("channel", ""),
+            created_at=d.get("createdAt", ""),
+        )
+
+
+@dataclass
+class LiveActivityResults:
+    id: str
+    type: str
+    title: str
+    status: str
+    participants: int = 0
+    responses: int = 0
+    options: List[LiveOptionResult] = field(default_factory=list)
+    words: List[LiveWordResult] = field(default_factory=list)
+    texts: List[LiveTextResult] = field(default_factory=list)
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "LiveActivityResults":
+        return cls(
+            id=d["id"],
+            type=d.get("type", ""),
+            title=d.get("title", ""),
+            status=d.get("status", ""),
+            participants=d.get("participants", 0),
+            responses=d.get("responses", 0),
+            options=[LiveOptionResult._from_dict(o) for o in d.get("options") or []],
+            words=[LiveWordResult._from_dict(w) for w in d.get("words") or []],
+            texts=[LiveTextResult._from_dict(t) for t in d.get("texts") or []],
+        )
+
+
+@dataclass
+class LiveLeaderboardEntry:
+    rank: int
+    name: str
+    correct: int = 0
+    answered: int = 0
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "LiveLeaderboardEntry":
+        return cls(rank=d.get("rank", 0), name=d.get("name", ""), correct=d.get("correct", 0),
+                   answered=d.get("answered", 0))
+
+
+@dataclass
+class LiveSessionResults:
+    """Aggregated results. ``leaderboard`` is ``None`` unless the session has quiz activities."""
+    session_id: str
+    status: str
+    current_activity_id: Optional[str] = None
+    participants: int = 0
+    activities: List[LiveActivityResults] = field(default_factory=list)
+    leaderboard: Optional[List[LiveLeaderboardEntry]] = None
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "LiveSessionResults":
+        lb = d.get("leaderboard")
+        return cls(
+            session_id=d.get("sessionId", ""),
+            status=d.get("status", ""),
+            current_activity_id=d.get("currentActivityId"),
+            participants=d.get("participants", 0),
+            activities=[LiveActivityResults._from_dict(a) for a in d.get("activities") or []],
+            leaderboard=[LiveLeaderboardEntry._from_dict(e) for e in lb] if lb is not None else None,
+        )
