@@ -691,6 +691,8 @@ class WebhookEventType:
     LIVE_SESSION_STARTED = "LiveSessionStarted"
     LIVE_SESSION_ENDED = "LiveSessionEnded"
     LIVE_ACTIVITY_CLOSED = "LiveActivityClosed"
+    SENDER_APPROVED = "SenderApproved"
+    SENDER_REJECTED = "SenderRejected"
 
 
 @dataclass
@@ -741,6 +743,95 @@ class PartnerClientLimitReachedEvent:
             limit=d.get("limit"),
         )
 
+
+
+# ── Sender IDs (0.5.0) ───────────────────────────────────────────────────────
+
+class SenderStatus:
+    """Values of ``Sender.status``."""
+    PENDING = "Pending"
+    APPROVED = "Approved"
+    REJECTED = "Rejected"
+
+
+@dataclass
+class Sender:
+    """An SMS Sender ID request of the account (``GET /sms/senders``).
+
+    ``status`` is ``"Pending"``, ``"Approved"`` or ``"Rejected"`` (see ``SenderStatus``);
+    ``rejection_reason`` and ``reviewed_at`` are set once an admin reviews it.
+    """
+    id: str
+    sender_id: str
+    status: str
+    is_default: bool = False
+    created_at: str = ""
+    description: Optional[str] = None
+    partner_client_id: Optional[str] = None
+    partner_client_name: Optional[str] = None
+    rejection_reason: Optional[str] = None
+    reviewed_at: Optional[str] = None
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "Sender":
+        return cls(
+            id=str(d["id"]),
+            sender_id=d.get("senderId", ""),
+            status=d.get("status", ""),
+            is_default=d.get("isDefault", False),
+            created_at=d.get("createdAt", ""),
+            description=d.get("description"),
+            partner_client_id=d.get("partnerClientId"),
+            partner_client_name=d.get("partnerClientName"),
+            rejection_reason=d.get("rejectionReason"),
+            reviewed_at=d.get("reviewedAt"),
+        )
+
+
+@dataclass
+class SenderDocument:
+    """A supporting document attached to a Sender ID request (PDF/PNG/JPEG)."""
+    id: str
+    file_name: str
+    content_type: str
+    size: int = 0
+    uploaded_at: str = ""
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "SenderDocument":
+        return cls(
+            id=str(d["id"]),
+            file_name=d.get("fileName", ""),
+            content_type=d.get("contentType", ""),
+            size=d.get("size", 0),
+            uploaded_at=d.get("uploadedAt", ""),
+        )
+
+
+@dataclass
+class SenderReviewedEvent:
+    """``data`` of a ``SenderApproved`` / ``SenderRejected`` webhook.
+
+    ``rejection_reason`` is only set on rejections; ``partner_client_id`` only when
+    the sender belongs to a partner client.
+    """
+    id: str
+    sender_id: str
+    status: str
+    rejection_reason: Optional[str] = None
+    partner_client_id: Optional[str] = None
+    reviewed_at: Optional[str] = None
+
+    @classmethod
+    def _from_dict(cls, d: dict) -> "SenderReviewedEvent":
+        return cls(
+            id=str(d.get("id", "")),
+            sender_id=d.get("senderId", ""),
+            status=d.get("status", ""),
+            rejection_reason=d.get("rejectionReason"),
+            partner_client_id=d.get("partnerClientId"),
+            reviewed_at=d.get("reviewedAt"),
+        )
 
 
 # ── Live interactions ────────────────────────────────────────────────────────

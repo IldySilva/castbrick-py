@@ -4,7 +4,14 @@ import json
 from typing import Any, List, Optional, Union
 
 from ._client import _Client
-from ._models import PagedResult, PartnerClientLimitReachedEvent, Webhook, WebhookEvent, WebhookLog
+from ._models import (
+    PagedResult,
+    PartnerClientLimitReachedEvent,
+    SenderReviewedEvent,
+    Webhook,
+    WebhookEvent,
+    WebhookLog,
+)
 
 
 class WebhooksResource:
@@ -75,3 +82,18 @@ class WebhooksResource:
         if isinstance(d, dict) and isinstance(d.get("data"), dict):
             d = d["data"]
         return PartnerClientLimitReachedEvent._from_dict(d)
+
+    @staticmethod
+    def parse_sender_reviewed(
+        payload: Union[str, bytes, dict, WebhookEvent],
+    ) -> SenderReviewedEvent:
+        """Parse the ``data`` of a ``SenderApproved`` / ``SenderRejected`` webhook
+        (accepts the full envelope, its ``data`` dict, or a parsed ``WebhookEvent``)."""
+        if isinstance(payload, WebhookEvent):
+            return SenderReviewedEvent._from_dict(payload.data)
+        if isinstance(payload, (bytes, bytearray)):
+            payload = payload.decode("utf-8")
+        d: Any = json.loads(payload) if isinstance(payload, str) else payload
+        if isinstance(d, dict) and isinstance(d.get("data"), dict):
+            d = d["data"]
+        return SenderReviewedEvent._from_dict(d)

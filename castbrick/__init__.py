@@ -45,6 +45,10 @@ from ._models import (
     LiveActivityResults,
     LiveLeaderboardEntry,
     LiveSessionResults,
+    SenderStatus,
+    Sender,
+    SenderDocument,
+    SenderReviewedEvent,
 )
 from ._sms import SmsResource
 from ._contacts import ContactsResource
@@ -55,9 +59,10 @@ from ._templates import TemplatesResource
 from ._webhooks import WebhooksResource
 from ._partner import PartnerResource
 from ._live import LiveResource
+from ._senders import SendersResource
 from ._client import _Client
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 __all__ = [
     "__version__",
@@ -108,6 +113,11 @@ __all__ = [
     "LiveActivityResults",
     "LiveLeaderboardEntry",
     "LiveSessionResults",
+    "SendersResource",
+    "SenderStatus",
+    "Sender",
+    "SenderDocument",
+    "SenderReviewedEvent",
 ]
 
 _DEFAULT_BASE_URL = "https://api.castbrick.co/v1"
@@ -133,3 +143,4 @@ class CastBrick:
         self.webhooks = WebhooksResource(client)
         self.partner = PartnerResource(client)
         self.live = LiveResource(client)
+        self.senders = SendersResource(client)

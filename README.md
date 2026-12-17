@@ -211,6 +211,57 @@ if event.event == WebhookEventType.PARTNER_CLIENT_LIMIT_REACHED:
     print(e.name, e.reason, e.used, e.limit, e.period)   # reason: monthly_limit | allocation_exhausted
 ```
 
+## Sender IDs
+
+Request and track SMS Sender IDs by API. New senders (and renamed ones) start as
+`Pending` until CastBrick reviews them; then they become `Approved` or `Rejected`
+(with `rejection_reason`). Partners (resellers) can request a sender on behalf of a
+client with `partner_client_id`.
+
+```python
+from pathlib import Path
+from castbrick import SenderStatus
+
+# Request a Sender ID: 1-11 chars (letters, digits, space . - &, with a letter) or 3-15 digits
+sender_uuid = cb.senders.create(sender_id="KIANDA", description="Loja Kianda",
+                                partner_client_id=client_id)   # partner_client_id optional
+
+# Supporting documents (PDF/PNG/JPEG, up to 5 MB, max 5 per sender):
+# bytes, a path (str / pathlib.Path) or a binary file object
+doc = cb.senders.upload_document(sender_uuid, Path("authorization.pdf"))
+docs = cb.senders.list_documents(sender_uuid)
+pdf = cb.senders.download_document(doc.id)
+cb.senders.delete_document(doc.id)
+
+# Track the request
+s = cb.senders.get(sender_uuid)
+if s.status == SenderStatus.REJECTED:
+    print(s.rejection_reason, s.reviewed_at)
+
+for s in cb.senders.list():
+    print(s.sender_id, s.status, s.partner_client_name, s.is_default)
+
+# Update (renaming sends it back to Pending) / delete
+cb.senders.update(sender_uuid, sender_id="KIANDA", description="Loja Kianda", is_default=True)
+cb.senders.delete(sender_uuid)
+```
+
+Errors on create (`CastBrickApiError`, status 400): `Sender.Required`,
+`Sender.InvalidFormat`, `SenderIdAlreadyExists`, or a partner client error when
+`partner_client_id` is not one of your clients. `get` returns 404 `Sender.NotFound`.
+
+Get notified of the review with the `SenderApproved` / `SenderRejected` webhooks:
+
+```python
+cb.webhooks.create(endpoint="https://yourapp.com/hooks", event_type=WebhookEventType.SENDER_APPROVED)
+cb.webhooks.create(endpoint="https://yourapp.com/hooks", event_type=WebhookEventType.SENDER_REJECTED)
+
+event = cb.webhooks.parse_event(request_body)
+if event.event in (WebhookEventType.SENDER_APPROVED, WebhookEventType.SENDER_REJECTED):
+    e = cb.webhooks.parse_sender_reviewed(event)
+    print(e.id, e.sender_id, e.status, e.rejection_reason, e.partner_client_id, e.reviewed_at)
+```
+
 ## Live interactions
 
 `cb.live` runs live polls, votes, word clouds, audience Q&A and quizzes. Participants answer

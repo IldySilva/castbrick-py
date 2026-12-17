@@ -12,7 +12,7 @@ pip install -e .         # install locally for testing
 
 ## Version
 
-Current: `0.4.0` — bump in `pyproject.toml` before releasing.
+Current: `0.5.0` — bump in `pyproject.toml` before releasing.
 
 ## Source files
 
@@ -29,7 +29,8 @@ castbrick/
 ├── _templates.py   # TemplatesResource
 ├── _webhooks.py    # WebhooksResource (+ parse_event helpers)
 ├── _partner.py     # PartnerResource (partner clients, 0.3.0)
-└── _live.py        # LiveResource (live interactions, 0.4.0)
+├── _live.py        # LiveResource (live interactions, 0.4.0)
+└── _senders.py     # SendersResource (Sender IDs + documents, 0.5.0)
 ```
 
 ## API base URL

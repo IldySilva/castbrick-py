@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0 — 2026-12-17
+
+Additive release — no breaking changes.
+
+### New Features
+- **Sender IDs** (`cb.senders`): `list`, `get`, `create` (with optional `partner_client_id` for resellers), `update`, `delete`, and documents `upload_document`, `list_documents`, `download_document`, `delete_document`.
+- New types: `Sender`, `SenderDocument`, `SenderStatus` (constants), `SenderReviewedEvent`.
+- **Webhooks** — new `WebhookEventType` constants `SENDER_APPROVED`, `SENDER_REJECTED` and helper `webhooks.parse_sender_reviewed()`.
+
+### Changes
+- `User-Agent` is now `castbrick-python/0.5.0`.
+
 ## 0.4.0 — 2026-12-10
 
 Additive release — no breaking changes.
